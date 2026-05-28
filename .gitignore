@@ -1,0 +1,37 @@
+# Secrets
+.env
+.env.prod
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Data (large files — not tracked in git)
+data/raw/
+*.pdf
+*.csv
+*.xlsx
+
+# ML experiment tracking
+mlruns/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log

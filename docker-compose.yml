@@ -1,0 +1,68 @@
+version: "3.9"
+
+services:
+
+  qdrant:
+    image: qdrant/qdrant:v1.9.2
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    #healthcheck:
+      #test: ["CMD", "curl", "-f", "http://localhost:6333/readyz"]
+      #interval: 10s
+      #retries: 5
+      ##timeout: 5s
+
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    ports:
+      - "${API_PORT:-8000}:8000"
+    env_file: .env
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+      - ./scripts:/app/scripts
+      - fastembed_cache:/root/.cache/fastembed
+    depends_on:
+      qdrant:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build: .
+    ports:
+      - "8501:8501"
+    env_file: .env
+    environment:
+      API_BASE_URL: http://api:8000/api/v1
+    volumes:
+      - ./src:/app/src
+    depends_on:
+      - api
+    command: streamlit run src/frontend/app.py --server.port 8501 --server.address 0.0.0.0
+
+volumes:
+  qdrant_data:
+  postgres_data:
+  fastembed_cache:

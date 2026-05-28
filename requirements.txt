@@ -1,0 +1,35 @@
+fastapi==0.111.0
+uvicorn==0.30.1
+pydantic==2.7.1
+python-dotenv==1.0.1
+
+# LLM + embeddings
+openai==1.57.0
+cohere==5.5.0
+fastembed==0.4.2
+
+# Vector DB
+qdrant-client==1.9.1
+
+# PDF parsing
+pdfplumber==0.11.0
+pymupdf==1.24.3
+
+# Text splitting
+langchain-text-splitters==0.2.1
+
+# Database
+sqlalchemy==2.0.30
+psycopg2-binary==2.9.9
+pandas==2.2.2
+openpyxl==3.1.2
+
+# Evaluation
+ragas==0.1.9
+datasets==2.19.1
+
+# Experiment tracking
+mlflow==2.13.0
+
+# Frontend
+streamlit==1.35.0
